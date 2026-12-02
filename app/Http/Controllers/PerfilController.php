@@ -51,7 +51,7 @@ class PerfilController extends Controller
 
             $funcionario = $request->funcionario;
 
-            $foto_antiga = $funcionario->foto_perfil;
+            $foto_antiga = $funcionario->foto;
 
             // Armazenar nova fotografia
 
@@ -66,7 +66,7 @@ class PerfilController extends Controller
 
             // Salvar caminho no banco
 
-            $funcionario->foto_perfil = $novo_caminho;
+            $funcionario->foto = $novo_caminho;
 
             $funcionario->save();
 
@@ -118,9 +118,9 @@ class PerfilController extends Controller
 
             $funcionario = $request->funcionario;
 
-            $foto_antiga = $funcionario->foto_perfil;
+            $foto_antiga = $funcionario->foto;
 
-            $funcionario->foto_perfil = null;
+            $funcionario->foto = null;
 
             $funcionario->save();
 
@@ -164,14 +164,14 @@ class PerfilController extends Controller
 
         $funcionario = funcionarios::findOrFail($id);
 
-        if(!$funcionario->foto_perfil){
+        if(!$funcionario->foto){
 
             abort(404);
 
         }
 
         if(!Storage::disk('local')->exists(
-            $funcionario->foto_perfil
+            $funcionario->foto
         )){
 
             abort(404);
@@ -179,7 +179,7 @@ class PerfilController extends Controller
         }
 
         return Storage::disk('local')->response(
-            $funcionario->foto_perfil,
+            $funcionario->foto,
             null,
             [
                 'Cache-Control' => 'private, no-store',

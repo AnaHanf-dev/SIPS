@@ -123,7 +123,7 @@
             </form>
 
 
-            @if($funcionario->foto_perfil)
+            @if($funcionario->foto)
 
                 <button
                     type="button"

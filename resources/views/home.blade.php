@@ -179,7 +179,7 @@
                 <i class="bi bi-exclamation-triangle"></i>
             </span>
 
-            <a href="{{ route('perfil') }}"
+           <a href="{{ url('/perfil') }}"
                 class="nav-item"
                 aria-label="Meu perfil"
                 title="Meu perfil">

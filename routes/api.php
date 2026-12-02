@@ -12,8 +12,7 @@ use App\Http\Controllers\EmprestimoController;
 use App\Http\Middleware\LoginMiddleware;
 use App\Http\Controllers\LoginController;
 use App\Http\Middleware\AdminMiddleware;
-use App\Http\Controllers\PerfilController;
-
+use App\Http\Middleware\LogadoWebMiddleware;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -74,8 +73,3 @@ Route::put('/alterar_emprestimo', [EmprestimoController::class, 'alterar_emprest
 Route::delete('/deletar_emprestimo', [EmprestimoController::class, 'deletar_emprestimo'])->name('deletar_emprestimo');
 
 
-// PERFIL DO FUNCIONÁRIO
-Route::get('/perfil',[PerfilController::class, 'mostrarPerfil'])->middleware(LogadoWebMiddleware::class)->name('perfil');
-Route::post('/perfil/alterar_foto',[PerfilController::class, 'alterar_foto'])->middleware(LogadoWebMiddleware::class)->name('perfil.alterar_foto');
-Route::delete('/perfil/remover_foto',[PerfilController::class, 'remover_foto'])->middleware(LogadoWebMiddleware::class)->name('perfil.remover_foto');
-Route::get('/perfil/foto/{id}',[PerfilController::class, 'ver_foto'])->middleware(LogadoWebMiddleware::class)->whereNumber('id')->name('perfil.foto');

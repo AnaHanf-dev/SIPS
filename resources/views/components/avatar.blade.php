@@ -10,7 +10,7 @@
 
     </span>
 
-    @if($funcionario->foto_perfil)
+    @if($funcionario->foto)
 
         <img
             src="{{ route('perfil.foto', $funcionario->id) }}"
