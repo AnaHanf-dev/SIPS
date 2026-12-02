@@ -11,6 +11,7 @@ use App\Http\Controllers\PatrimonioController;
 use App\Http\Controllers\EmprestimoController;
 use App\Http\Middleware\LoginMiddleware;
 use App\Http\Controllers\LoginController;
+use App\Http\Middleware\AdminMiddleware;
 
 
 Route::get('/user', function (Request $request) {
@@ -19,13 +20,13 @@ Route::get('/user', function (Request $request) {
 
 
 // FUNCIONARIO CONTROLLER ROUTES
-Route::post('/salvar_funcionario', [FuncionarioController::class, 'salvar_funcionario'])->name('salvar_funcionario');
-Route::get('/ver_funcionario', [FuncionarioController::class, 'ver_funcionario'])->name('ver_funcionario');
+Route::post('/salvar_funcionario',[FuncionarioController::class, 'salvar_funcionario'])->name('salvar_funcionario')->middleware(AdminMiddleware::class);
+Route::get('/ver_funcionario',[FuncionarioController::class, 'ver_funcionario'])->name('ver_funcionario')->middleware(AdminMiddleware::class);
 Route::get('/listar_funcionarios', [FuncionarioController::class, 'listar_funcionarios'])->name('listar_funcionarios');
 Route::get('/listar_funci_simples', [FuncionarioController::class, 'listar_funci_simples'])->name('listar_funci_simples');
 Route::post('/login', [FuncionarioController::class, 'login'])->name('login');
 Route::post('/logout', [FuncionarioController::class, 'logout'])->name('logout');
-Route::put('/alterar_funcionario', [FuncionarioController::class, 'alterar_funcionario'])->name('alterar_funcionario')->middleware(LoginMiddleware::class);
+Route::put('/alterar_funcionario',[FuncionarioController::class, 'alterar_funcionario'])->name('alterar_funcionario')->middleware(AdminMiddleware::class);
 Route::delete('/deletar_funcionario', [FuncionarioController::class, 'deletar_funcionario'])->name('deletar_funcionario')->middleware(LoginMiddleware::class);
 
 

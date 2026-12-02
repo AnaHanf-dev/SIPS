@@ -13,11 +13,13 @@ export default defineConfig({
                 'resources/css/login.css', 
                 'resources/css/logint.css',
                 'resources/css/home.css',
+                'resources/css/painel.css',
 
                 // JS 
                 'resources/js/app.js', 
                 'resources/js/logint.js',
                 'resources/js/login.js', 
+                'resources/js/painel_funcionarios.js',
                 ],
             
             refresh: true,

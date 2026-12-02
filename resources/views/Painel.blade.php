@@ -1,21 +1,1164 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>LOGIN</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
-    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-cookie/1.4.1/jquery.cookie.min.js" integrity="sha512-3j3VU6WC5rPQB4Ld1jnLV7Kd5xr+cq9avvhwqzbH/taCRNURoeEpoPBK9pDyeukwSxwRPJ8fDgvYXd6SkaZ2TA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    
-</head>
-<body>
-    <div class="container mt-5">
-        <h3 class="text-center">Bem vindos, admin!</h3>
+@extends('layouts.app')
+
+@section('titulo', 'Painel Administrativo - SIPS')
+
+@push('styles')
+    @vite('resources/css/painel.css')
+@endpush
+
+@push('scripts')
+    @vite('resources/js/painel_funcionarios.js')
+@endpush
+
+@section('conteudo')
+
+<main class="painel-page">
+
+    <!-- =====================================
+         CABEÇALHO
+    ====================================== -->
+
+    <header class="painel-header">
+
+        <a href="{{ route('home') }}" class="painel-logo">
+            SIPS
+        </a>
+
+        <div class="header-admin">
+            <i class="bi bi-shield-check"></i>
+            <span>Administrador</span>
+        </div>
+
+    </header>
+
+    <!-- =====================================
+         CONTEÚDO PRINCIPAL
+    ====================================== -->
+
+    <div class="painel-content">
+
+        <a href="{{ route('home') }}" class="voltar-home">
+            <i class="bi bi-arrow-left"></i>
+            Voltar ao início
+        </a>
+
+        <section class="painel-titulo">
+
+            <h1>Painel administrativo</h1>
+
+            <p>
+                Gerencie os patrimônios e funcionários
+                da instituição.
+            </p>
+
+        </section>
+
+        <!-- =================================
+             INDICADORES
+        ================================== -->
+
+        <section class="painel-resumo">
+
+            <article class="resumo-card">
+
+                <div class="resumo-icon">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+
+                <div class="resumo-info">
+                    <span>Patrimônios</span>
+                    <strong>248</strong>
+                    <small>Patrimônios cadastrados</small>
+                </div>
+
+            </article>
+
+            <article class="resumo-card">
+
+                <div class="resumo-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <div class="resumo-info">
+                    <span>Funcionários</span>
+                    <strong>{{ $funcionarios->count() }}</strong>
+                    <small>Funcionários cadastrados</small>
+                </div>
+
+            </article>
+
+        </section>
+
+        <!-- =================================
+             ABAS DE GERENCIAMENTO
+        ================================== -->
+
+        <section class="gerenciamento" id="gerenciamento">
+
+            <input
+                type="radio"
+                name="aba-painel"
+                id="aba-patrimonios"
+                class="aba-radio"
+                @checked(request('aba') != 'funcionarios')
+            >
+
+            <input
+                type="radio"
+                name="aba-painel"
+                id="aba-funcionarios"
+                class="aba-radio"
+                @checked(request('aba') == 'funcionarios')
+            >
+
+            <div class="painel-abas">
+
+                <label for="aba-patrimonios">
+                    <i class="bi bi-box-seam"></i>
+                    Patrimônios
+                </label>
+
+                <label for="aba-funcionarios">
+                    <i class="bi bi-people"></i>
+                    Funcionários
+                </label>
+
+            </div>
+
+            <!-- =============================
+                 GERENCIAR PATRIMÔNIOS
+            ============================== -->
+
+            <div class="aba-conteudo conteudo-patrimonios">
+
+            <div class="gerenciamento-header">
+
+                <div>
+                    <h2>Controle de funcionários</h2>
+
+                    <p>
+                        Consulte e atualize os dados dos usuários.
+                    </p>
+                </div>
+
+                <a href="#modal-adicionar-funcionario"
+                class="btn-principal">
+
+                    <i class="bi bi-plus-lg"></i>
+                    Novo funcionário
+
+                </a>
+
+            </div>
+
+
+                <!-- PESQUISA E FILTROS -->
+
+                <div class="filtros">
+
+                    <div class="campo-pesquisa">
+
+                        <i class="bi bi-search"></i>
+
+                        <input
+                            type="search"
+                            id="pesquisar-patrimonio"
+                            placeholder="Pesquisar nome ou número de patrimônio..."
+                            aria-label="Pesquisar patrimônio"
+                        >
+
+                    </div>
+
+                    <select id="filtro-sala"
+                            aria-label="Filtrar por localização">
+
+                        <option value="">Todas as localizações</option>
+                        <option value="1">Laboratório de informática</option>
+                        <option value="2">Sala 04</option>
+                        <option value="3">Coordenação</option>
+
+                    </select>
+
+                </div>
+
+                <!-- TABELA DE PATRIMÔNIOS -->
+
+                <div class="tabela-container">
+
+                    <table class="painel-tabela">
+
+                        <thead>
+
+                            <tr>
+                                <th>Patrimônio</th>
+                                <th>Número</th>
+                                <th>Localização</th>
+                                <th>Responsável</th>
+                                <th>Ações</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <!-- REGISTRO DE EXEMPLO -->
+
+                            <tr>
+
+                                <td data-label="Patrimônio">
+
+                                    <div class="item-identificacao">
+
+                                        <div class="item-icon">
+                                            <i class="bi bi-laptop"></i>
+                                        </div>
+
+                                        <div>
+                                            <strong>Notebook Dell</strong>
+                                            <small>Equipamento de informática</small>
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td data-label="Número">
+                                    PAT-001
+                                </td>
+
+                                <td data-label="Localização">
+                                    Laboratório de informática
+                                </td>
+
+                                <td data-label="Responsável">
+                                    Mariana Silva
+                                </td>
+
+                                <td data-label="Ações">
+
+                                    <div class="acoes">
+
+                                        <a href="#modal-editar-patrimonio"
+                                           class="btn-acao editar"
+                                           title="Editar patrimônio"
+                                           aria-label="Editar Notebook Dell">
+
+                                            <i class="bi bi-pencil-square"></i>
+
+                                        </a>
+
+                                        <a href="#modal-excluir"
+                                           class="btn-acao excluir"
+                                           title="Excluir patrimônio"
+                                           aria-label="Excluir Notebook Dell">
+
+                                            <i class="bi bi-trash3"></i>
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="tabela-rodape">
+
+                    <span>Exibindo registro de demonstração</span>
+
+                </div>
+
+            </div>
+
+            <!-- =============================
+                 GERENCIAR FUNCIONÁRIOS
+            ============================== -->
+
+            
+            <div class="aba-conteudo conteudo-funcionarios">
+
+                <div class="gerenciamento-header">
+
+                    <div>
+                        <h2>Controle de funcionários</h2>
+
+                        <p>
+                            Consulte e atualize os dados dos usuários.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- PESQUISA E FILTROS -->
+
+                <div class="filtros">
+
+                    <div class="campo-pesquisa">
+
+                        <i class="bi bi-search"></i>
+
+                        <input
+                            type="search"
+                            id="pesquisar-funcionario"
+                            placeholder="Pesquisar nome, e-mail ou NIF..."
+                            aria-label="Pesquisar funcionário"
+                        >
+
+                    </div>
+
+                    <select id="filtro-cargo"
+                            aria-label="Filtrar por cargo">
+
+                        <option value="">Todos os cargos</option>
+
+                        @foreach($funcionarios->pluck('cargo')->unique()->sort() as $cargo)
+
+                            <option value="{{ $cargo }}">
+                                {{ $cargo }}
+                            </option>
+
+                        @endforeach
+
+                    </select>
+
+                </div>
+
+                <!-- TABELA DE FUNCIONÁRIOS -->
+
+                <div class="tabela-container">
+
+                    <table class="painel-tabela"
+                        id="tabela-funcionarios">
+
+                        <thead>
+
+                            <tr>
+                                <th>Funcionário</th>
+                                <th>NIF</th>
+                                <th>E-mail</th>
+                                <th>Cargo</th>
+                                <th>Ações</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @forelse($funcionarios as $f)
+
+                                <tr class="linha-funcionario"
+                                    data-cargo="{{ $f->cargo }}">
+
+                                    <td data-label="Funcionário">
+
+                                        <div class="item-identificacao">
+
+                                            <div class="item-icon usuario">
+                                                <i class="bi bi-person-fill"></i>
+                                            </div>
+
+                                            <div>
+                                                <strong>
+                                                    {{ $f->nome_funcionario }}
+                                                </strong>
+
+                                                <small>
+                                                    Funcionário cadastrado
+                                                </small>
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td data-label="NIF">
+                                        {{ $f->NIF }}
+                                    </td>
+
+                                    <td data-label="E-mail">
+                                        {{ $f->email }}
+                                    </td>
+
+                                    <td data-label="Cargo">
+
+                                        <span class="cargo-tag">
+                                            {{ $f->cargo }}
+                                        </span>
+
+                                    </td>
+
+                                    <td data-label="Ações">
+
+                                        <div class="acoes">
+
+                                            <a href="#modal-editar-funcionario"
+                                                class="btn-acao editar btn-abrir-edicao"
+                                                data-id="{{ $f->id }}"
+                                                title="Editar funcionário">
+
+                                                <i class="bi bi-pencil-square"></i>
+
+                                            </a>
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            @empty
+
+                                <tr>
+                                    <td colspan="5">
+                                        Nenhum funcionário cadastrado.
+                                    </td>
+                                </tr>
+
+                            @endforelse
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="tabela-rodape">
+
+                    <span>
+                        Exibindo
+                        <strong id="total-funcionarios">
+                            {{ $funcionarios->count() }}
+                        </strong>
+                        funcionário(s)
+                    </span>
+
+                </div>
+
+            </div>
+
+
+        </section>
 
     </div>
-</body>
-</html>
+
+    <!-- =====================================
+         ONDA VERMELHA
+    ====================================== -->
+
+    <div class="painel-wave" aria-hidden="true">
+
+        <svg viewBox="0 0 1000 250"
+             preserveAspectRatio="none">
+
+            <path
+                d="M0 70
+                   C180 190, 300 190, 500 130
+                   C700 70, 850 10, 1000 0
+                   L1000 250 L0 250 Z"
+                fill="#e30513"
+            />
+
+        </svg>
+
+    </div>
+
+    <!-- =====================================
+         MODAL - ADICIONAR PATRIMÔNIO
+    ====================================== -->
+
+    <section class="painel-modal" id="modal-adicionar">
+
+        <a href="#gerenciamento"
+           class="modal-fundo"
+           aria-label="Fechar formulário"></a>
+
+        <div class="modal-card">
+
+            <div class="modal-header-sips">
+
+                <div>
+
+                    <h2>Novo patrimônio</h2>
+
+                    <p>
+                        Preencha as informações do patrimônio.
+                    </p>
+
+                </div>
+
+                <a href="#gerenciamento"
+                   class="modal-fechar"
+                   aria-label="Fechar">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </a>
+
+            </div>
+
+            <form id="form-adicionar-patrimonio">
+
+                <div class="form-grid">
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="novo-nome">
+                            Nome do patrimônio
+                        </label>
+
+                        <input
+                            type="text"
+                            id="novo-nome"
+                            name="nome_patrimonio"
+                            placeholder="Ex.: Notebook Dell"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="novo-numero">
+                            Número do patrimônio
+                        </label>
+
+                        <input
+                            type="text"
+                            id="novo-numero"
+                            name="n_patrimonio"
+                            placeholder="Ex.: PAT-001"
+                            maxlength="20"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-campo">
+
+                        <label for="nova-sala">Localização</label>
+
+                        <select
+                            id="nova-sala"
+                            name="id_salas"
+                            required
+                        >
+
+                            <option value="">Selecione a sala</option>
+                            <option value="1">Laboratório de informática</option>
+                            <option value="2">Sala 04</option>
+                            <option value="3">Coordenação</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-campo">
+
+                        <label for="novo-responsavel">
+                            Responsável
+                        </label>
+
+                        <select
+                            id="novo-responsavel"
+                            name="id_responsa"
+                            required
+                        >
+
+                            <option value="">Selecione o responsável</option>
+                            <option value="1">Mariana Silva</option>
+                            <option value="2">Lucas Almeida</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="nova-descricao">
+                            Descrição
+                        </label>
+
+                        <textarea
+                            id="nova-descricao"
+                            name="descricao"
+                            rows="4"
+                            placeholder="Informações adicionais sobre o patrimônio..."
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-acoes">
+
+                    <a href="#gerenciamento"
+                       class="btn-secundario">
+
+                        Cancelar
+
+                    </a>
+
+                    <button type="button"
+                            id="btn-salvar-patrimonio"
+                            class="btn-principal">
+
+                        <i class="bi bi-check-lg"></i>
+                        Cadastrar patrimônio
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         MODAL - EDITAR PATRIMÔNIO
+    ====================================== -->
+
+    <section class="painel-modal" id="modal-editar-patrimonio">
+
+        <a href="#gerenciamento"
+           class="modal-fundo"
+           aria-label="Fechar formulário"></a>
+
+        <div class="modal-card">
+
+            <div class="modal-header-sips">
+
+                <div>
+                    <h2>Editar patrimônio</h2>
+                    <p>Atualize as informações do registro.</p>
+                </div>
+
+                <a href="#gerenciamento"
+                   class="modal-fechar"
+                   aria-label="Fechar">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </a>
+
+            </div>
+
+            <form id="form-editar-patrimonio">
+
+                <input type="hidden"
+                       name="id"
+                       id="editar-patrimonio-id"
+                       value="1">
+
+                <div class="form-grid">
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="editar-nome">
+                            Nome do patrimônio
+                        </label>
+
+                        <input
+                            type="text"
+                            id="editar-nome"
+                            name="nome_patrimonio"
+                            value="Notebook Dell"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="editar-numero">
+                            Número do patrimônio
+                        </label>
+
+                        <input
+                            type="text"
+                            id="editar-numero"
+                            name="n_patrimonio"
+                            value="PAT-001"
+                            maxlength="20"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-campo">
+
+                        <label for="editar-sala">
+                            Localização
+                        </label>
+
+                        <select
+                            id="editar-sala"
+                            name="id_salas"
+                            required
+                        >
+
+                            <option value="1" selected>
+                                Laboratório de informática
+                            </option>
+
+                            <option value="2">Sala 04</option>
+                            <option value="3">Coordenação</option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-campo">
+
+                        <label for="editar-responsavel">
+                            Responsável
+                        </label>
+
+                        <select
+                            id="editar-responsavel"
+                            name="id_responsa"
+                            required
+                        >
+
+                            <option value="1" selected>
+                                Mariana Silva
+                            </option>
+
+                            <option value="2">
+                                Lucas Almeida
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="editar-descricao">
+                            Descrição
+                        </label>
+
+                        <textarea
+                            id="editar-descricao"
+                            name="descricao"
+                            rows="4"
+                        >Equipamento de informática utilizado no laboratório.</textarea>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-acoes">
+
+                    <a href="#gerenciamento"
+                       class="btn-secundario">
+
+                        Cancelar
+
+                    </a>
+
+                    <button type="button"
+                            id="btn-editar-patrimonio"
+                            class="btn-principal">
+
+                        <i class="bi bi-check-lg"></i>
+                        Salvar alterações
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- =====================================
+         MODAL - EXCLUIR PATRIMÔNIO
+    ====================================== -->
+
+    <section class="painel-modal" id="modal-excluir">
+
+        <a href="#gerenciamento"
+           class="modal-fundo"
+           aria-label="Fechar confirmação"></a>
+
+        <div class="modal-card modal-exclusao">
+
+            <div class="exclusao-icon">
+
+                <i class="bi bi-trash3"></i>
+
+            </div>
+
+            <h2>Excluir patrimônio?</h2>
+
+            <p>
+                Você está prestes a solicitar a exclusão
+                do patrimônio <strong>Notebook Dell</strong>.
+            </p>
+
+            <p class="aviso-exclusao">
+                Confira as informações antes de continuar.
+            </p>
+
+            <input type="hidden"
+                   id="excluir-patrimonio-id"
+                   value="1">
+
+            <div class="modal-acoes">
+
+                <a href="#gerenciamento"
+                   class="btn-secundario">
+
+                    Cancelar
+
+                </a>
+
+                <button type="button"
+                        id="btn-excluir-patrimonio"
+                        class="btn-principal">
+
+                    <i class="bi bi-trash3"></i>
+                    Confirmar exclusão
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+        MODAL - EDITAR FUNCIONÁRIO
+    ====================================== -->
+
+    <section class="painel-modal" id="modal-editar-funcionario">
+
+        <a href="#gerenciamento"
+        class="modal-fundo"
+        aria-label="Fechar formulário"></a>
+
+        <div class="modal-card">
+
+            <div class="modal-header-sips">
+
+                <div>
+                    <h2>Editar funcionário</h2>
+                    <p>Atualize os dados do usuário.</p>
+                </div>
+
+                <a href="#gerenciamento"
+                class="modal-fechar"
+                aria-label="Fechar">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </a>
+
+            </div>
+
+            <form id="form-editar-funcionario">
+
+                <input type="hidden"
+                    name="id"
+                    id="editar-funcionario-id">
+
+                <div class="form-grid">
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="editar-nome-funcionario">
+                            Nome completo
+                        </label>
+
+                        <input
+                            type="text"
+                            name="nome_funcionario"
+                            id="editar-nome-funcionario"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="editar-email">
+                            E-mail
+                        </label>
+
+                        <input
+                            type="email"
+                            name="email"
+                            id="editar-email"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-campo">
+
+                        <label for="editar-nif">
+                            NIF
+                        </label>
+
+                        <input
+                            type="text"
+                            name="NIF"
+                            id="editar-nif"
+                            maxlength="9"
+                            pattern="(SS|SN)[0-9]{7}"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-campo">
+
+                        <label for="editar-cargo">
+                            Cargo
+                        </label>
+
+                        <input
+                            type="text"
+                            name="cargo"
+                            id="editar-cargo"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="modal-acoes">
+
+                    <a href="#gerenciamento"
+                    class="btn-secundario">
+
+                        Cancelar
+
+                    </a>
+
+                    <button type="button"
+                            id="btn-editar-funcionario"
+                            class="btn-principal">
+
+                        <i class="bi bi-check-lg"></i>
+                        Salvar alterações
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+        MODAL - ADICIONAR FUNCIONÁRIO
+    ====================================== -->
+
+    <section class="painel-modal" id="modal-adicionar-funcionario">
+
+        <a href="#gerenciamento"
+        class="modal-fundo"
+        aria-label="Fechar formulário"></a>
+
+        <div class="modal-card">
+
+            <div class="modal-header-sips">
+
+                <div>
+
+                    <h2>Novo funcionário</h2>
+
+                    <p>
+                        Preencha as informações do novo usuário.
+                    </p>
+
+                </div>
+
+                <a href="#gerenciamento"
+                class="modal-fechar"
+                aria-label="Fechar">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </a>
+
+            </div>
+
+            <form id="form-adicionar-funcionario">
+
+                <div class="form-grid">
+
+                    <!-- NOME -->
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="novo-nome-funcionario">
+                            Nome completo
+                        </label>
+
+                        <input
+                            type="text"
+                            id="novo-nome-funcionario"
+                            name="nome_funcionario"
+                            placeholder="Digite o nome completo"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- EMAIL -->
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="novo-email">
+                            E-mail
+                        </label>
+
+                        <input
+                            type="email"
+                            id="novo-email"
+                            name="email"
+                            placeholder="Digite o e-mail"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- NIF -->
+
+                    <div class="form-campo">
+
+                        <label for="novo-nif">
+                            NIF
+                        </label>
+
+                        <input
+                            type="text"
+                            id="novo-nif"
+                            name="NIF"
+                            placeholder="Ex.: SS1234567"
+                            maxlength="9"
+                            pattern="(SS|SN)[0-9]{7}"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- CARGO -->
+
+                    <div class="form-campo">
+
+                        <label for="novo-cargo">
+                            Cargo
+                        </label>
+
+                        <input
+                            type="text"
+                            id="novo-cargo"
+                            name="cargo"
+                            placeholder="Ex.: Professor"
+                            maxlength="100"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- SENHA -->
+
+                    <div class="form-campo">
+
+                        <label for="nova-senha">
+                            Senha
+                        </label>
+
+                        <input
+                            type="password"
+                            id="nova-senha"
+                            name="senha"
+                            placeholder="Mínimo de 8 caracteres"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                    </div>
+
+                    <!-- CONFIRMAR SENHA -->
+
+                    <div class="form-campo">
+
+                        <label for="confirmar-senha">
+                            Confirmar senha
+                        </label>
+
+                        <input
+                            type="password"
+                            id="confirmar-senha"
+                            name="senha_confirmation"
+                            placeholder="Repita a senha"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <!-- BOTÕES -->
+
+                <div class="modal-acoes">
+
+                    <a href="#gerenciamento"
+                    class="btn-secundario">
+
+                        Cancelar
+
+                    </a>
+
+                    <button
+                        type="button"
+                        id="btn-salvar-funcionario"
+                        class="btn-principal">
+
+                        <i class="bi bi-check-lg"></i>
+                        Cadastrar funcionário
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+
+</main>
+
+@endsection

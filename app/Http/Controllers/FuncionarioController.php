@@ -15,30 +15,72 @@ class FuncionarioController extends Controller
     //     return view('cadastro_funcionarios');
     // }
 
+    
     public function salvar_funcionario(Request $request){
         $request->validate([
-            'nome_funcionario' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:funcionarios',
-            'senha' => 'required|string',
-            'cargo' => 'required|string|max:255',
-            'NIF' => 'required|string|unique:funcionarios',
+
+            'nome_funcionario' => 'required|string|max:150',
+
+            'email' => 'required|string|email|max:150|unique:funcionarios,email',
+
+            'senha' => 'required|string|min:8|confirmed',
+
+            'cargo' => 'required|string|max:100',
+
+            'NIF' => [
+                'required',
+                'string',
+                'unique:funcionarios,NIF',
+                'regex:/^(SS|SN)[0-9]{7}$/'
+            ],
+
+        ], [
+
+            'email.unique' => 'Este e-mail já está cadastrado.',
+
+            'NIF.unique' => 'Este NIF já está cadastrado.',
+
+            'NIF.regex' => 'O NIF deve começar com SS ou SN e possuir 7 números.',
+
+            'senha.min' => 'A senha deve possuir pelo menos 8 caracteres.',
+
+            'senha.confirmed' => 'As senhas não coincidem.',
+
         ]);
 
         try {
+
             $funcionarios = new funcionarios();
+
             $funcionarios->nome_funcionario = $request->nome_funcionario;
+
             $funcionarios->email = $request->email;
+
             $funcionarios->senha = Hash::make($request->senha);
+
             $funcionarios->cargo = $request->cargo;
+
             $funcionarios->NIF = $request->NIF;
+
             $funcionarios->save();
 
-            return response()->json(['mensagem' => 'Funcionário cadastrado com sucesso!','error' => 'n'], 200);
-        } catch (\Throwable $th) {
-            return response()->json(['mensagem' => 'Erro ao cadastrar funcionário', 'error' => 's', 'msg_erro' => $th->getMessage()], 200);
-        }
+            return response()->json([
+                'mensagem' => 'Funcionário cadastrado com sucesso!',
+                'error' => 'n'
+            ], 200);
 
+        } catch (\Throwable $th) {
+
+            report($th);
+
+            return response()->json([
+                'mensagem' => 'Erro ao cadastrar funcionário.',
+                'error' => 's'
+            ], 200);
+
+        }
     }
+
 
     public function ver_funcionario(Request $request){
         $request->validate([
@@ -58,50 +100,97 @@ class FuncionarioController extends Controller
     }
 
     public function listar_funci_simples(Request $request){
-        $funcionarios = funcionarios::select('nome_funcionario', 'email', 'NIF', 'senha')->get();
-        return response()->json(['funcionarios' => $funcionarios], 200);
+        $funcionarios = funcionarios::select(
+            'id',
+            'nome_funcionario',
+            'email',
+            'NIF',
+            'cargo'
+        )->get();
+
+        return response()->json([
+            'funcionarios' => $funcionarios
+        ], 200);
     }
 
+    
     public function alterar_funcionario(Request $request){
         $request->validate([
             'id' => 'required|integer|exists:funcionarios,id',
-            'nome_funcionario' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255',
-            'senha' => 'required|string',
-            'cargo' => 'required|string|max:255',
-            'NIF' => 'required|string',
+            'nome_funcionario' => 'required|string|max:150',
+            'email' => 'required|string|email|max:150',
+            'cargo' => 'required|string|max:100',
+            'NIF' => ['required', 'string', 'regex:/^(SS|SN)[0-9]{7}$/'],
         ]);
 
         try {
+
             $funcionarios = funcionarios::find($request->id);
 
-            if($funcionarios->NIF != $request->NIF){
-                $funci_nif_igual = funcionarios::where('NIF', $request->NIF)->first();
-                if($funci_nif_igual){
-                    return response()->json(['mensagem' => 'NIF já cadastrado para outro funcionário', 'error' => 's'], 200);
+            if (!$funcionarios) {
+                return response()->json([
+                    'mensagem' => 'Funcionário não encontrado',
+                    'error' => 's'
+                ], 200);
+            }
+
+            // Verificar se o NIF já está cadastrado
+
+            if ($funcionarios->NIF != $request->NIF) {
+
+                $funci_nif_igual = funcionarios::where(
+                    'NIF', $request->NIF
+                )->first();
+
+                if ($funci_nif_igual) {
+                    return response()->json([
+                        'mensagem' => 'NIF já cadastrado para outro funcionário',
+                        'error' => 's'
+                    ], 200);
                 }
             }
 
-            if($funcionarios->email != $request->email){
-                $funci_email_igual = funcionarios::where('email', $request->email)->first();
-                if($funci_email_igual){
-                    return response()->json(['mensagem' => 'Email já cadastrado para outro funcionário', 'error' => 's'], 200);
+            // Verificar se o e-mail já está cadastrado
+
+            if ($funcionarios->email != $request->email) {
+
+                $funci_email_igual = funcionarios::where(
+                    'email', $request->email
+                )->first();
+
+                if ($funci_email_igual) {
+                    return response()->json([
+                        'mensagem' => 'E-mail já cadastrado para outro funcionário',
+                        'error' => 's'
+                    ], 200);
                 }
             }
+
+            // Atualizar os dados
 
             $funcionarios->nome_funcionario = $request->nome_funcionario;
             $funcionarios->email = $request->email;
-            $funcionarios->senha = Hash::make($request->senha);
             $funcionarios->cargo = $request->cargo;
             $funcionarios->NIF = $request->NIF;
+
             $funcionarios->save();
 
-            return response()->json(['mensagem' => 'Funcionário alterado com sucesso!','error' => 'n'], 200);
-        } catch (\Throwable $th) {
-            return response()->json(['mensagem' => 'Erro ao alterar funcionário', 'error' => 's', 'msg_erro' => $th->getMessage()], 200);
-        }
+            return response()->json([
+                'mensagem' => 'Funcionário alterado com sucesso!',
+                'error' => 'n'
+            ], 200);
 
+        } catch (\Throwable $th) {
+
+            report($th);
+
+            return response()->json([
+                'mensagem' => 'Erro ao alterar funcionário',
+                'error' => 's'
+            ], 200);
+        }
     }
+
 
     public function deletar_funcionario(Request $request){
         $request->validate([
@@ -117,6 +206,19 @@ class FuncionarioController extends Controller
             return response()->json(['mensagem' => 'Erro ao deletar funcionário', 'error' => 's', 'msg_erro' => $th->getMessage()], 200);
         }
     }
+
+
+    public function editar_funcionario_html(Request $request, $id){
+        $funcionario = funcionarios::find($id);
+
+        if ($funcionario) {
+            return view('editar_funcionario')
+                ->with('funcionario', $funcionario);
+        }
+
+        return redirect()->route('painel', ['aba' => 'funcionarios']);
+    }
+
 
     public function login(Request $request){
         $request->validate([

@@ -33,7 +33,6 @@ $(document).ready(function() {
             success: function(response) {
                 console.log(response);
                 if (response.erro == 'n') {
-                    alert(response.token);
                     console.log(response.token);
                     $.cookie("user_token", response.token, { expires: 7 });
                     $.cookie("id_funcionario", response.funcionario_id, { expires: 7 });
@@ -49,7 +48,10 @@ $(document).ready(function() {
                     });
                 }
             },
-            error: function(){
+            error: function(xhr){
+                console.log("STATUS:", xhr.status);
+                console.log("RESPOSTA:", xhr.responseText);
+                console.log("ERRO:", xhr.responseJSON);
                 Swal.fire({
                     icon: 'error',
                     title: 'Error',

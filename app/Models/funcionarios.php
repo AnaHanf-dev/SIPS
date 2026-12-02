@@ -8,13 +8,17 @@ use App\Models\emprestimo;
 class funcionarios extends Model
 {
     protected $table = 'funcionarios';
-    
+
     protected $fillable = [
         'nome_funcionario',
         'email',
         'senha',
         'cargo',
         'NIF',
+    ];
+
+    protected $hidden = [
+        'senha',
     ];
 
     public function emprestimos()
