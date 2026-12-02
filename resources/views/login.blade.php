@@ -20,33 +20,33 @@
             <img src="{{ asset('IMAGENS/LOGOS/Logo_inicio.png') }}" alt="SIPS - Sistema Integrado de Patrimônio SESI">
         </div>
 
-        <form class="login-form" id="form-login">
-            <div class="campo">
-                <label for="email">E-mail</label>
-                <input type="email" id="email" name="email" autocomplete="username" required>
-            </div>
+      
+        <div class="campo">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" autocomplete="username" required>
+        </div>
 
-            <div class="campo">
-                <label for="senha">Senha</label>
-                <div class="senha-container">
-                    <input type="password" id="senha" name="senha" autocomplete="current-password" required>
-                    <button type="button" class="mostrar-senha" id="mostrar-senha" aria-label="Mostrar senha">
-                        <i class="bi bi-eye-slash"></i>
-                    </button>
-                </div>
+        <div class="campo">
+            <label for="senha">Senha</label>
+            <div class="senha-container">
+                <input type="password" id="senha" name="senha" autocomplete="current-password" required>
+                <button type="button" class="mostrar-senha" id="mostrar-senha" aria-label="Mostrar senha">
+                    <i class="bi bi-eye-slash"></i>
+                </button>
             </div>
+        </div>
 
-            <div class="lembrar-area">
-                <label class="switch">
-                    <input type="checkbox" id="lembrar" name="lembrar">
-                    <span class="switch-slider"></span>
-                </label>
-                <label for="lembrar" class="lembrar-texto">Lembrar-me</label>
-            </div>
+        <div class="lembrar-area">
+            <label class="switch">
+                <input type="checkbox" id="lembrar" name="lembrar">
+                <span class="switch-slider"></span>
+            </label>
+            <label for="lembrar" class="lembrar-texto">Lembrar-me</label>
+        </div>
 
-            <button type="submit" class="btn-login" id="btn-entrar">Entrar</button>
-            <a href="#" class="esqueci-senha">Esqueci minha senha</a>
-        </form>
+        <button type="button" class="btn-login" id="btn-entrar">Entrar</button>
+        <a href="#" class="esqueci-senha">Esqueci minha senha</a>
+        
     </section>
 
     <div class="login-onda">

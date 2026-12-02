@@ -12,12 +12,12 @@ Route::get('/', function () {
 })->name('inicio');
 
 Route::get('/entrar', function () {
-    return view('entrar');
+    return view('login');
 })->name('entrar');
 
 
 Route::get('/logint', [LoginController::class, 'mostrarlogin'])->name('log');
 
-Route::get('/home', [HomeController::class, 'mostrarHome_teste'])->middleware(LogadoWebMiddleware::class)->name('home');
+Route::get('/home', [HomeController::class, 'mostrarHome'])->middleware(LogadoWebMiddleware::class)->name('home');
 
 Route::get('/painel', [AdminController::class, 'mostrarAdmin'])->middleware(LogadoAdminMiddleware::class)->name('painel');
