@@ -78,18 +78,31 @@
     border: 1px solid #dedede;
     border-radius: 20px;
 }
+
 .welcome-avatar {
+
     display: flex;
     align-items: center;
     justify-content: center;
+
     flex-shrink: 0;
+
     width: 65px;
     height: 65px;
+
     border-radius: 50%;
-    background: var(--home-red);
-    color: #fff;
-    font-size: 40px;
+
+    background: #fce8e9;
+    color: #333333;
+
+    font-family: 'Montserrat', sans-serif;
+    font-size: 25px;
+    font-weight: 600;
+
+    user-select: none;
+
 }
+
 .welcome-text { min-width: 0; overflow-wrap: anywhere; }
 .welcome-text h1 { margin: 0; font-size: 28px; font-weight: 700; color: #171717; }
 .welcome-text p { margin: 5px 0 0; font-size: 16px; color: #555; }
@@ -195,7 +208,7 @@
     .home-notification { font-size: 28px; }
     .home-content { padding: 0 5% 35px; }
     .welcome-card { padding: 20px 25px; gap: 18px; }
-    .welcome-avatar { width: 55px; height: 55px; font-size: 33px; }
+    .welcome-avatar { width: 55px; height: 55px; font-size: 21px; }
     .welcome-text h1 { font-size: 24px; }
     .welcome-text p { font-size: 14px; }
     .summary-card { padding: 22px 25px; }
@@ -225,7 +238,7 @@
     .notification-dot { width: 7px; height: 7px; }
     .home-content { padding: 0 7% 30px; }
     .welcome-card { gap: 13px; padding: 13px 18px; border-radius: 17px; }
-    .welcome-avatar { width: 44px; height: 44px; font-size: 27px; }
+    .welcome-avatar { width: 44px; height: 44px; font-size: 17px; }
     .welcome-text h1 { font-size: 19px; }
     .welcome-text p { font-size: 12px; margin-top: 3px; }
     .summary-card { margin-top: 12px; padding: 15px 12px; border-radius: 17px; }

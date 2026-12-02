@@ -20,6 +20,7 @@ export default defineConfig({
                 'resources/js/logint.js',
                 'resources/js/login.js', 
                 'resources/js/painel_funcionarios.js',
+                'resources/js/painel_patrimonios.js',
                 ],
             
             refresh: true,

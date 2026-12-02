@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('titulo', 'Home - SIPS')
@@ -29,8 +28,8 @@
 
             <!-- SAUDAÇÃO -->
             <section class="welcome-card">
-                <div class="welcome-avatar">
-                    <i class="bi bi-person-fill"></i>
+                <div class="welcome-avatar" style="background-color: {{ $funcionario->corAvatar() }};">
+                    {{ $funcionario->iniciais() }}
                 </div>
 
                 <div class="welcome-text">

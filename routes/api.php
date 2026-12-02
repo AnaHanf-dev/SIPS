@@ -27,8 +27,7 @@ Route::get('/listar_funci_simples', [FuncionarioController::class, 'listar_funci
 Route::post('/login', [FuncionarioController::class, 'login'])->name('login');
 Route::post('/logout', [FuncionarioController::class, 'logout'])->name('logout');
 Route::put('/alterar_funcionario',[FuncionarioController::class, 'alterar_funcionario'])->name('alterar_funcionario')->middleware(AdminMiddleware::class);
-Route::delete('/deletar_funcionario', [FuncionarioController::class, 'deletar_funcionario'])->name('deletar_funcionario')->middleware(LoginMiddleware::class);
-
+Route::delete('/deletar_funcionario',[FuncionarioController::class, 'deletar_funcionario'])->name('deletar_funcionario')->middleware(AdminMiddleware::class);
 
 // AREA ESCOLA CONTROLLER ROUTES
 Route::post('/salvar_area', [AreaEscolaController::class, 'salvar_area'])->name('salvar_area');
@@ -57,14 +56,29 @@ Route::delete('/deletar_sala', [SalaController::class, 'deletar_sala'])->name('d
 
 
 // PATRIMONIO CONTROLLER ROUTES
-Route::post('/salvar_patrimonio', [PatrimonioController::class, 'salvar_patrimonio'])->name('salvar_patrimonio')->middleware(LoginMiddleware::class);
-Route::get('/ver_patrimonio', [PatrimonioController::class, 'ver_patrimonio'])->name('ver_patrimonio');
+Route::post('/salvar_patrimonio',
+    [PatrimonioController::class, 'salvar_patrimonio'])
+    ->name('salvar_patrimonio')
+    ->middleware(AdminMiddleware::class);
+
+Route::get('/ver_patrimonio',
+    [PatrimonioController::class, 'ver_patrimonio'])
+    ->name('ver_patrimonio')
+    ->middleware(AdminMiddleware::class);
+
+
+Route::put('/alterar_patrimonio',
+    [PatrimonioController::class, 'alterar_patrimonio'])
+    ->name('alterar_patrimonio')
+    ->middleware(AdminMiddleware::class);
+
 Route::get('/listar_patrimonios', [PatrimonioController::class, 'listar_patrimonios'])->name('listar_patrimonios');
 Route::get('/listar_patri_simples', [PatrimonioController::class, 'listar_patri_simples'])->name('listar_patri_simples');
 Route::get('/buscar_por_codigo', [PatrimonioController::class, 'buscar_por_codigo'])->name('buscar_por_codigo');
-Route::put('/alterar_patrimonio', [PatrimonioController::class, 'alterar_patrimonio'])->name('alterar_patrimonio')->middleware(LoginMiddleware::class);
-Route::delete('/deletar_patrimonio', [PatrimonioController::class, 'deletar_patrimonio'])->name('deletar_patrimonio')->middleware(LoginMiddleware::class);
-
+Route::delete('/deletar_patrimonio',
+    [PatrimonioController::class, 'deletar_patrimonio'])
+    ->name('deletar_patrimonio')
+    ->middleware(AdminMiddleware::class);
 
 // EMPRESTIMO CONTROLLER ROUTES
 Route::post('/salvar_emprestimo', [EmprestimoController::class, 'salvar_emprestimo'])->name('salvar_emprestimo');

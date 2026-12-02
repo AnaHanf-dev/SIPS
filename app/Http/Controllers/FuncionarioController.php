@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use App\Models\funcionarios;
 use App\Models\FunciToken;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Admin;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
 
 
 class FuncionarioController extends Controller
@@ -192,20 +195,123 @@ class FuncionarioController extends Controller
     }
 
 
+    
     public function deletar_funcionario(Request $request){
         $request->validate([
-            'id' => 'required|integer|exists:funcionarios,id',
+            'id' => 'required|integer|exists:funcionarios,id'
         ]);
 
         try {
-            $funcionarios = funcionarios::find($request->id);
-            $funcionarios->delete();
 
-            return response()->json(['mensagem' => 'Funcionário deletado com sucesso!','error' => 'n'], 200);
-        } catch (\Throwable $th) {
-            return response()->json(['mensagem' => 'Erro ao deletar funcionário', 'error' => 's', 'msg_erro' => $th->getMessage()], 200);
+            $funcionarios = funcionarios::find($request->id);
+
+            // Impedir a exclusão da própria conta
+
+            if($funcionarios->id == $request->id_funcionario){
+
+                return response()->json([
+                    'mensagem' => 'Você não pode excluir sua própria conta.',
+                    'error' => 's'
+                ], 200);
+
+            }
+
+            // Verificar se o funcionário é administrador
+
+            $admin = Admin::where(
+                'id_funcionario',
+                $funcionarios->id
+            )->first();
+
+            if($admin){
+
+                return response()->json([
+                    'mensagem' => 'Não é possível excluir uma conta administrativa.',
+                    'error' => 's'
+                ], 200);
+
+            }
+
+            // Verificar patrimônios vinculados
+
+            $patrimonios = DB::table('patrimonio')
+                ->where('id_responsa', $funcionarios->id)
+                ->exists();
+
+            if($patrimonios){
+
+                return response()->json([
+                    'mensagem' => 'Este funcionário possui patrimônios sob sua responsabilidade.',
+                    'error' => 's'
+                ], 200);
+
+            }
+
+            // Verificar empréstimos vinculados
+
+            if($funcionarios->emprestimos()->exists()){
+
+                return response()->json([
+                    'mensagem' => 'Este funcionário possui registros de empréstimos.',
+                    'error' => 's'
+                ], 200);
+
+            }
+
+            // Verificar histórico de movimentações
+
+            $movimentacoes = DB::table('log_movimentacao')
+                ->where('id_funcionario', $funcionarios->id)
+                ->exists();
+
+            if($movimentacoes){
+
+                return response()->json([
+                    'mensagem' => 'Este funcionário possui registros no histórico de movimentações.',
+                    'error' => 's'
+                ], 200);
+
+            }
+
+            // Excluir os tokens e o funcionário
+
+            DB::transaction(function() use ($funcionarios){
+
+                FunciToken::where(
+                    'id_funcionario',
+                    $funcionarios->id
+                )->delete();
+
+                $funcionarios->delete();
+
+            });
+
+            return response()->json([
+                'mensagem' => 'Funcionário excluído com sucesso!',
+                'error' => 'n'
+            ], 200);
+
+        }catch(QueryException $e){
+
+            report($e);
+
+            return response()->json([
+                'mensagem' => 'Não foi possível excluir o funcionário. Verifique se existem registros vinculados.',
+                'error' => 's'
+            ], 200);
+
+        }catch(\Throwable $th){
+
+            report($th);
+
+            return response()->json([
+                'mensagem' => 'Erro ao excluir funcionário.',
+                'error' => 's'
+            ], 200);
+
         }
     }
+
 
 
     public function editar_funcionario_html(Request $request, $id){

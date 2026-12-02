@@ -7,7 +7,12 @@
 @endpush
 
 @push('scripts')
-    @vite('resources/js/painel_funcionarios.js')
+
+    @vite([
+        'resources/js/painel_funcionarios.js',
+        'resources/js/painel_patrimonios.js'
+    ])
+
 @endpush
 
 @section('conteudo')
@@ -67,7 +72,7 @@
 
                 <div class="resumo-info">
                     <span>Patrimônios</span>
-                    <strong>248</strong>
+                    <strong>{{ $patrimonios->count() }}</strong>
                     <small>Patrimônios cadastrados</small>
                 </div>
 
@@ -131,25 +136,27 @@
 
             <div class="aba-conteudo conteudo-patrimonios">
 
-            <div class="gerenciamento-header">
+                <div class="gerenciamento-header">
 
-                <div>
-                    <h2>Controle de funcionários</h2>
+                    <div>
 
-                    <p>
-                        Consulte e atualize os dados dos usuários.
-                    </p>
+                        <h2>Controle de patrimônios</h2>
+
+                        <p>
+                            Consulte, cadastre e atualize os patrimônios.
+                        </p>
+
+                    </div>
+
+                    <a href="#modal-adicionar-patrimonio"
+                    class="btn-principal">
+
+                        <i class="bi bi-plus-lg"></i>
+                        Novo patrimônio
+
+                    </a>
+
                 </div>
-
-                <a href="#modal-adicionar-funcionario"
-                class="btn-principal">
-
-                    <i class="bi bi-plus-lg"></i>
-                    Novo funcionário
-
-                </a>
-
-            </div>
 
 
                 <!-- PESQUISA E FILTROS -->
@@ -169,15 +176,28 @@
 
                     </div>
 
+                    
                     <select id="filtro-sala"
                             aria-label="Filtrar por localização">
 
-                        <option value="">Todas as localizações</option>
-                        <option value="1">Laboratório de informática</option>
-                        <option value="2">Sala 04</option>
-                        <option value="3">Coordenação</option>
+                        <option value="">
+                            Todas as localizações
+                        </option>
+
+                        @foreach($salas as $s)
+
+                            <option value="{{ $s->id }}">
+
+                                {{ $s->bloco->nome_bloco ?? '' }}
+                                -
+                                {{ $s->nome_sala }}
+
+                            </option>
+
+                        @endforeach
 
                     </select>
+
 
                 </div>
 
@@ -199,70 +219,124 @@
 
                         </thead>
 
+                        
                         <tbody>
 
-                            <!-- REGISTRO DE EXEMPLO -->
+                            @forelse($patrimonios as $p)
 
-                            <tr>
+                                <tr class="linha-patrimonio"
+                                    data-sala="{{ $p->id_salas }}">
 
-                                <td data-label="Patrimônio">
+                                    <!-- PATRIMÔNIO -->
 
-                                    <div class="item-identificacao">
+                                    <td data-label="Patrimônio">
 
-                                        <div class="item-icon">
-                                            <i class="bi bi-laptop"></i>
+                                        <div class="item-identificacao">
+
+                                            <div class="item-icon">
+
+                                                <i class="bi bi-box-seam"></i>
+
+                                            </div>
+
+                                            <div>
+
+                                                <strong>
+                                                    {{ $p->nome_patrimonio }}
+                                                </strong>
+
+                                                <small>
+                                                    {{ $p->descricao ?? 'Sem descrição' }}
+                                                </small>
+
+                                            </div>
+
                                         </div>
 
-                                        <div>
-                                            <strong>Notebook Dell</strong>
-                                            <small>Equipamento de informática</small>
+                                    </td>
+
+
+                                    <!-- NÚMERO -->
+
+                                    <td data-label="Número">
+
+                                        {{ $p->n_patrimonio }}
+
+                                    </td>
+
+
+                                    <!-- LOCALIZAÇÃO -->
+
+                                    <td data-label="Localização">
+
+                                        {{ $p->sala->bloco->nome_bloco ?? '' }}
+
+                                        -
+
+                                        {{ $p->sala->nome_sala ?? 'Não informado' }}
+
+                                    </td>
+
+
+                                    <!-- RESPONSÁVEL -->
+
+                                    <td data-label="Responsável">
+
+                                        {{ $p->funcionarios->nome_funcionario
+                                            ?? 'Não informado' }}
+
+                                    </td>
+
+
+                                    <!-- AÇÕES -->
+
+                                    <td data-label="Ações">
+
+                                        <div class="acoes">
+
+                                            <a href="#modal-editar-patrimonio"
+                                            class="btn-acao editar btn-editar-patrimonio"
+                                            data-id="{{ $p->id }}"
+                                            title="Editar patrimônio">
+
+                                                <i class="bi bi-pencil-square"></i>
+
+                                            </a>
+
+                                            
+                                            <button type="button"
+                                                    class="btn-acao excluir btn-excluir-patrimonio"
+                                                    data-id="{{ $p->id }}"
+                                                    data-nome="{{ $p->nome_patrimonio }}"
+                                                    title="Excluir patrimônio">
+
+                                                <i class="bi bi-trash3"></i>
+
+                                            </button>
+
+
                                         </div>
 
-                                    </div>
+                                    </td>
 
-                                </td>
+                                </tr>
 
-                                <td data-label="Número">
-                                    PAT-001
-                                </td>
+                            @empty
 
-                                <td data-label="Localização">
-                                    Laboratório de informática
-                                </td>
+                                <tr>
 
-                                <td data-label="Responsável">
-                                    Mariana Silva
-                                </td>
+                                    <td colspan="5">
 
-                                <td data-label="Ações">
+                                        Nenhum patrimônio cadastrado.
 
-                                    <div class="acoes">
+                                    </td>
 
-                                        <a href="#modal-editar-patrimonio"
-                                           class="btn-acao editar"
-                                           title="Editar patrimônio"
-                                           aria-label="Editar Notebook Dell">
+                                </tr>
 
-                                            <i class="bi bi-pencil-square"></i>
-
-                                        </a>
-
-                                        <a href="#modal-excluir"
-                                           class="btn-acao excluir"
-                                           title="Excluir patrimônio"
-                                           aria-label="Excluir Notebook Dell">
-
-                                            <i class="bi bi-trash3"></i>
-
-                                        </a>
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
+                            @endforelse
 
                         </tbody>
+
 
                     </table>
 
@@ -270,7 +344,17 @@
 
                 <div class="tabela-rodape">
 
-                    <span>Exibindo registro de demonstração</span>
+                    <span>
+
+                        Exibindo
+
+                        <strong id="total-patrimonios">
+                            {{ $patrimonios->count() }}
+                        </strong>
+
+                        patrimônio(s)
+
+                    </span>
 
                 </div>
 
@@ -283,17 +367,27 @@
             
             <div class="aba-conteudo conteudo-funcionarios">
 
+                
                 <div class="gerenciamento-header">
 
                     <div>
                         <h2>Controle de funcionários</h2>
 
                         <p>
-                            Consulte e atualize os dados dos usuários.
+                            Consulte, cadastre e atualize os dados dos usuários.
                         </p>
                     </div>
 
+                    <a href="#modal-adicionar-funcionario"
+                    class="btn-principal">
+
+                        <i class="bi bi-plus-lg"></i>
+                        Novo funcionário
+
+                    </a>
+
                 </div>
+
 
                 <!-- PESQUISA E FILTROS -->
 
@@ -359,8 +453,8 @@
 
                                         <div class="item-identificacao">
 
-                                            <div class="item-icon usuario">
-                                                <i class="bi bi-person-fill"></i>
+                                            <div class="avatar"  style="background-color: {{ $f->corAvatar() }}; color: #333333;">
+                                                {{ $f->iniciais() }}
                                             </div>
 
                                             <div>
@@ -405,6 +499,16 @@
                                                 <i class="bi bi-pencil-square"></i>
 
                                             </a>
+
+                                             <button type="button"
+                                                    class="btn-acao excluir btn-excluir-funcionario"
+                                                    data-id="{{ $f->id }}"
+                                                    data-nome="{{ $f->nome_funcionario }}"
+                                                    title="Excluir funcionário">
+
+                                                <i class="bi bi-trash"></i>
+
+                                            </button>
                                         </div>
 
                                     </td>
@@ -468,181 +572,30 @@
     </div>
 
     <!-- =====================================
-         MODAL - ADICIONAR PATRIMÔNIO
-    ====================================== -->
-
-    <section class="painel-modal" id="modal-adicionar">
-
-        <a href="#gerenciamento"
-           class="modal-fundo"
-           aria-label="Fechar formulário"></a>
-
-        <div class="modal-card">
-
-            <div class="modal-header-sips">
-
-                <div>
-
-                    <h2>Novo patrimônio</h2>
-
-                    <p>
-                        Preencha as informações do patrimônio.
-                    </p>
-
-                </div>
-
-                <a href="#gerenciamento"
-                   class="modal-fechar"
-                   aria-label="Fechar">
-
-                    <i class="bi bi-x-lg"></i>
-
-                </a>
-
-            </div>
-
-            <form id="form-adicionar-patrimonio">
-
-                <div class="form-grid">
-
-                    <div class="form-campo campo-completo">
-
-                        <label for="novo-nome">
-                            Nome do patrimônio
-                        </label>
-
-                        <input
-                            type="text"
-                            id="novo-nome"
-                            name="nome_patrimonio"
-                            placeholder="Ex.: Notebook Dell"
-                            maxlength="150"
-                            required
-                        >
-
-                    </div>
-
-                    <div class="form-campo campo-completo">
-
-                        <label for="novo-numero">
-                            Número do patrimônio
-                        </label>
-
-                        <input
-                            type="text"
-                            id="novo-numero"
-                            name="n_patrimonio"
-                            placeholder="Ex.: PAT-001"
-                            maxlength="20"
-                            required
-                        >
-
-                    </div>
-
-                    <div class="form-campo">
-
-                        <label for="nova-sala">Localização</label>
-
-                        <select
-                            id="nova-sala"
-                            name="id_salas"
-                            required
-                        >
-
-                            <option value="">Selecione a sala</option>
-                            <option value="1">Laboratório de informática</option>
-                            <option value="2">Sala 04</option>
-                            <option value="3">Coordenação</option>
-
-                        </select>
-
-                    </div>
-
-                    <div class="form-campo">
-
-                        <label for="novo-responsavel">
-                            Responsável
-                        </label>
-
-                        <select
-                            id="novo-responsavel"
-                            name="id_responsa"
-                            required
-                        >
-
-                            <option value="">Selecione o responsável</option>
-                            <option value="1">Mariana Silva</option>
-                            <option value="2">Lucas Almeida</option>
-
-                        </select>
-
-                    </div>
-
-                    <div class="form-campo campo-completo">
-
-                        <label for="nova-descricao">
-                            Descrição
-                        </label>
-
-                        <textarea
-                            id="nova-descricao"
-                            name="descricao"
-                            rows="4"
-                            placeholder="Informações adicionais sobre o patrimônio..."
-                        ></textarea>
-
-                    </div>
-
-                </div>
-
-                <div class="modal-acoes">
-
-                    <a href="#gerenciamento"
-                       class="btn-secundario">
-
-                        Cancelar
-
-                    </a>
-
-                    <button type="button"
-                            id="btn-salvar-patrimonio"
-                            class="btn-principal">
-
-                        <i class="bi bi-check-lg"></i>
-                        Cadastrar patrimônio
-
-                    </button>
-
-                </div>
-
-            </form>
-
-        </div>
-
-    </section>
-
-    <!-- =====================================
-         MODAL - EDITAR PATRIMÔNIO
+        MODAL - EDITAR PATRIMÔNIO
     ====================================== -->
 
     <section class="painel-modal" id="modal-editar-patrimonio">
 
         <a href="#gerenciamento"
-           class="modal-fundo"
-           aria-label="Fechar formulário"></a>
+        class="modal-fundo"
+        aria-label="Fechar formulário"></a>
 
         <div class="modal-card">
 
             <div class="modal-header-sips">
 
                 <div>
+
                     <h2>Editar patrimônio</h2>
-                    <p>Atualize as informações do registro.</p>
+
+                    <p>Atualize os dados do patrimônio.</p>
+
                 </div>
 
                 <a href="#gerenciamento"
-                   class="modal-fechar"
-                   aria-label="Fechar">
+                class="modal-fechar"
+                aria-label="Fechar">
 
                     <i class="bi bi-x-lg"></i>
 
@@ -653,45 +606,46 @@
             <form id="form-editar-patrimonio">
 
                 <input type="hidden"
-                       name="id"
-                       id="editar-patrimonio-id"
-                       value="1">
+                    name="id"
+                    id="editar-patrimonio-id">
 
                 <div class="form-grid">
 
+                    <!-- NOME -->
+
                     <div class="form-campo campo-completo">
 
-                        <label for="editar-nome">
+                        <label for="editar-nome-patrimonio">
                             Nome do patrimônio
                         </label>
 
-                        <input
-                            type="text"
-                            id="editar-nome"
+                        <input type="text"
+                            id="editar-nome-patrimonio"
                             name="nome_patrimonio"
-                            value="Notebook Dell"
                             maxlength="150"
-                            required
-                        >
+                            required>
 
                     </div>
+
+
+                    <!-- NÚMERO -->
 
                     <div class="form-campo campo-completo">
 
-                        <label for="editar-numero">
+                        <label for="editar-numero-patrimonio">
                             Número do patrimônio
                         </label>
 
-                        <input
-                            type="text"
-                            id="editar-numero"
+                        <input type="text"
+                            id="editar-numero-patrimonio"
                             name="n_patrimonio"
-                            value="PAT-001"
                             maxlength="20"
-                            required
-                        >
+                            required>
 
                     </div>
+
+
+                    <!-- LOCALIZAÇÃO -->
 
                     <div class="form-campo">
 
@@ -699,22 +653,32 @@
                             Localização
                         </label>
 
-                        <select
-                            id="editar-sala"
-                            name="id_salas"
-                            required
-                        >
+                        <select id="editar-sala"
+                                name="id_salas"
+                                required>
 
-                            <option value="1" selected>
-                                Laboratório de informática
+                            <option value="">
+                                Selecione uma sala
                             </option>
 
-                            <option value="2">Sala 04</option>
-                            <option value="3">Coordenação</option>
+                            @foreach($salas as $s)
+
+                                <option value="{{ $s->id }}">
+
+                                    {{ $s->bloco->nome_bloco ?? '' }}
+                                    -
+                                    {{ $s->nome_sala }}
+
+                                </option>
+
+                            @endforeach
 
                         </select>
 
                     </div>
+
+
+                    <!-- RESPONSÁVEL -->
 
                     <div class="form-campo">
 
@@ -722,23 +686,30 @@
                             Responsável
                         </label>
 
-                        <select
-                            id="editar-responsavel"
-                            name="id_responsa"
-                            required
-                        >
+                        <select id="editar-responsavel"
+                                name="id_responsa"
+                                required>
 
-                            <option value="1" selected>
-                                Mariana Silva
+                            <option value="">
+                                Selecione um funcionário
                             </option>
 
-                            <option value="2">
-                                Lucas Almeida
-                            </option>
+                            @foreach($funcionarios as $f)
+
+                                <option value="{{ $f->id }}">
+
+                                    {{ $f->nome_funcionario }}
+
+                                </option>
+
+                            @endforeach
 
                         </select>
 
                     </div>
+
+
+                    <!-- DESCRIÇÃO -->
 
                     <div class="form-campo campo-completo">
 
@@ -746,20 +717,21 @@
                             Descrição
                         </label>
 
-                        <textarea
-                            id="editar-descricao"
-                            name="descricao"
-                            rows="4"
-                        >Equipamento de informática utilizado no laboratório.</textarea>
+                        <textarea id="editar-descricao"
+                                name="descricao"
+                                rows="4"></textarea>
 
                     </div>
 
                 </div>
 
+
+                <!-- BOTÕES -->
+
                 <div class="modal-acoes">
 
                     <a href="#gerenciamento"
-                       class="btn-secundario">
+                    class="btn-secundario">
 
                         Cancelar
 
@@ -781,64 +753,6 @@
         </div>
 
     </section>
-
-    <!-- =====================================
-         MODAL - EXCLUIR PATRIMÔNIO
-    ====================================== -->
-
-    <section class="painel-modal" id="modal-excluir">
-
-        <a href="#gerenciamento"
-           class="modal-fundo"
-           aria-label="Fechar confirmação"></a>
-
-        <div class="modal-card modal-exclusao">
-
-            <div class="exclusao-icon">
-
-                <i class="bi bi-trash3"></i>
-
-            </div>
-
-            <h2>Excluir patrimônio?</h2>
-
-            <p>
-                Você está prestes a solicitar a exclusão
-                do patrimônio <strong>Notebook Dell</strong>.
-            </p>
-
-            <p class="aviso-exclusao">
-                Confira as informações antes de continuar.
-            </p>
-
-            <input type="hidden"
-                   id="excluir-patrimonio-id"
-                   value="1">
-
-            <div class="modal-acoes">
-
-                <a href="#gerenciamento"
-                   class="btn-secundario">
-
-                    Cancelar
-
-                </a>
-
-                <button type="button"
-                        id="btn-excluir-patrimonio"
-                        class="btn-principal">
-
-                    <i class="bi bi-trash3"></i>
-                    Confirmar exclusão
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </section>
-
 
     <!-- =====================================
         MODAL - EDITAR FUNCIONÁRIO
@@ -1156,6 +1070,203 @@
         </div>
 
     </section>
+
+
+    <!-- =====================================
+        MODAL - ADICIONAR PATRIMÔNIO
+    ====================================== -->
+
+    <section class="painel-modal" id="modal-adicionar-patrimonio">
+
+        <a href="#gerenciamento"
+        class="modal-fundo"
+        aria-label="Fechar formulário"></a>
+
+        <div class="modal-card">
+
+            <div class="modal-header-sips">
+
+                <div>
+
+                    <h2>Novo patrimônio</h2>
+
+                    <p>
+                        Preencha as informações do novo patrimônio.
+                    </p>
+
+                </div>
+
+                <a href="#gerenciamento"
+                class="modal-fechar"
+                aria-label="Fechar">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </a>
+
+            </div>
+
+            <form id="form-adicionar-patrimonio">
+
+                <div class="form-grid">
+
+                    <!-- NOME -->
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="novo-nome-patrimonio">
+                            Nome do patrimônio
+                        </label>
+
+                        <input
+                            type="text"
+                            id="novo-nome-patrimonio"
+                            name="nome_patrimonio"
+                            placeholder="Ex.: Notebook Dell"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- NÚMERO -->
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="novo-numero-patrimonio">
+                            Número do patrimônio
+                        </label>
+
+                        <input
+                            type="text"
+                            id="novo-numero-patrimonio"
+                            name="n_patrimonio"
+                            placeholder="Digite o número do patrimônio"
+                            maxlength="20"
+                            required
+                        >
+
+                    </div>
+
+
+                    <!-- LOCALIZAÇÃO -->
+
+                    <div class="form-campo">
+
+                        <label for="nova-sala">
+                            Localização
+                        </label>
+
+                        <select
+                            id="nova-sala"
+                            name="id_salas"
+                            required
+                        >
+
+                            <option value="">
+                                Selecione uma sala
+                            </option>
+
+                            @foreach($salas as $s)
+
+                                <option value="{{ $s->id }}">
+
+                                    {{ $s->bloco->nome_bloco ?? '' }}
+                                    -
+                                    {{ $s->nome_sala }}
+
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- RESPONSÁVEL -->
+
+                    <div class="form-campo">
+
+                        <label for="novo-responsavel">
+                            Responsável
+                        </label>
+
+                        <select
+                            id="novo-responsavel"
+                            name="id_responsa"
+                            required
+                        >
+
+                            <option value="">
+                                Selecione um funcionário
+                            </option>
+
+                            @foreach($funcionarios as $f)
+
+                                <option value="{{ $f->id }}">
+
+                                    {{ $f->nome_funcionario }}
+
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- DESCRIÇÃO -->
+
+                    <div class="form-campo campo-completo">
+
+                        <label for="nova-descricao">
+                            Descrição (opcional)
+                        </label>
+
+                        <textarea
+                            id="nova-descricao"
+                            name="descricao"
+                            rows="4"
+                            placeholder="Informações adicionais sobre o patrimônio..."
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BOTÕES -->
+
+                <div class="modal-acoes">
+
+                    <a href="#gerenciamento"
+                    class="btn-secundario">
+
+                        Cancelar
+
+                    </a>
+
+                    <button
+                        type="button"
+                        id="btn-salvar-patrimonio"
+                        class="btn-principal">
+
+                        <i class="bi bi-check-lg"></i>
+                        Cadastrar patrimônio
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </section>
+
 
 
 

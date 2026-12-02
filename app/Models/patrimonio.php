@@ -18,11 +18,17 @@ class patrimonio extends Model
 
     public function funcionarios()
     {
-        return $this->belongsToMany(funcionarios::class, 'id_funcionario');
+        return $this->belongsTo(
+            funcionarios::class,
+            'id_responsa'
+        );
     }
 
     public function sala()
     {
-        return $this->belongsTo(salas::class, 'id_salas');
+        return $this->belongsTo(
+            salas::class,
+            'id_salas'
+        );
     }
 }

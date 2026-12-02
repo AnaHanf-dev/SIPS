@@ -1,11 +1,10 @@
-
 $(document).ready(function(){
 
-    // =====================================
     // CADASTRAR FUNCIONÁRIO
-    // =====================================
 
     $("#btn-salvar-funcionario").click(function(){
+
+        console.log("Botão de cadastro acionado!");
 
         if($("#novo-nome-funcionario").val().trim() == "" ||
            $("#novo-email").val().trim() == "" ||
@@ -173,9 +172,7 @@ $(document).ready(function(){
     });
 
 
-    // =====================================
     // ABRIR MODAL E BUSCAR FUNCIONÁRIO
-    // =====================================
 
     $(".btn-abrir-edicao").click(function(event){
 
@@ -266,9 +263,7 @@ $(document).ready(function(){
     });
 
 
-    // =====================================
     // EDITAR FUNCIONÁRIO
-    // =====================================
 
     $("#btn-editar-funcionario").click(function(){
 
@@ -401,9 +396,129 @@ $(document).ready(function(){
     });
 
 
-    // =====================================
+    // EXCLUIR FUNCIONÁRIO
+
+    $(".btn-excluir-funcionario").on("click", function(){
+
+        let id = $(this).attr("data-id");
+        let nome = $(this).attr("data-nome");
+
+        let token = $.cookie("user_token");
+        let id_funcionario = $.cookie("id_funcionario");
+
+        let botao = $(this);
+
+        if(!token || !id_funcionario){
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Sessão expirada',
+                text: 'Realize o login novamente.'
+            });
+
+            return false;
+        }
+
+        if(id == id_funcionario){
+
+            Swal.fire({
+                icon: 'warning',
+                title: 'Ação não permitida',
+                text: 'Você não pode excluir sua própria conta.'
+            });
+
+            return false;
+        }
+
+        Swal.fire({
+
+            icon: 'warning',
+            title: 'Excluir funcionário?',
+            text: 'Tem certeza de que deseja excluir ' + nome + '?',
+            showCancelButton: true,
+            confirmButtonColor: '#e30513',
+            cancelButtonColor: '#777777',
+            confirmButtonText: 'Sim, excluir!',
+            cancelButtonText: 'Cancelar',
+            reverseButtons: true
+
+        }).then(function(result){
+
+            if(result.isConfirmed){
+
+                botao.prop("disabled", true);
+
+                $.ajax({
+
+                    url: "/api/deletar_funcionario",
+                    type: "DELETE",
+                    dataType: "json",
+
+                    data: {
+
+                        id: id,
+                        token: token,
+                        id_funcionario: id_funcionario
+
+                    },
+
+                    success: function(response){
+
+                        if(response.error == 'n'){
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Sucesso',
+                                text: response.mensagem,
+                                confirmButtonColor: '#e30513'
+                            }).then(function(){
+
+                                window.location.href =
+                                    "/painel?aba=funcionarios";
+
+                            });
+
+                        }else{
+
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Erro',
+                                text: response.mensagem
+                            });
+
+                        }
+
+                    },
+
+                    error: function(xhr){
+
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Erro',
+                            text: xhr.responseJSON?.mensagem ||
+                                xhr.responseJSON?.message ||
+                                'Ocorreu um erro ao excluir o funcionário.'
+                        });
+
+                    },
+
+                    complete: function(){
+
+                        botao.prop("disabled", false);
+
+                    }
+
+                });
+
+            }
+
+        });
+
+    });
+
+
+
     // PESQUISAR FUNCIONÁRIOS
-    // =====================================
 
     $("#pesquisar-funcionario").on("input", function(){
 
@@ -412,9 +527,7 @@ $(document).ready(function(){
     });
 
 
-    // =====================================
     // FILTRAR FUNCIONÁRIOS
-    // =====================================
 
     $("#filtro-cargo").change(function(){
 
@@ -424,10 +537,7 @@ $(document).ready(function(){
 
 });
 
-
-// =========================================
 // FUNÇÃO PARA PESQUISA E FILTRO
-// =========================================
 
 function filtrar_funcionarios(){
 

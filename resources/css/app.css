@@ -46,3 +46,162 @@ textarea,
 select {
     font-family: inherit;
 }
+
+
+/* =====================================
+   SWEETALERT - IDENTIDADE VISUAL SIPS
+====================================== */
+
+.swal2-popup {
+    font-family: 'Montserrat', sans-serif !important;
+    border-radius: 22px !important;
+    padding: 30px !important;
+    width: 400px !important;
+    max-width: calc(100% - 32px) !important;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.12);
+}
+
+.swal2-title {
+    font-family: 'Montserrat', sans-serif !important;
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    color: #252525 !important;
+}
+
+.swal2-html-container {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    line-height: 1.7 !important;
+    color: #777777 !important;
+}
+
+.swal2-actions {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    margin-top: 24px !important;
+}
+
+.swal2-confirm {
+    background: #e30513 !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    font-family: 'Montserrat', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    padding: 14px 20px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    transition: 0.2s ease;
+}
+
+.swal2-confirm:hover {
+    background: #bd0410 !important;
+}
+
+.swal2-cancel {
+    background: transparent !important;
+    color: #777777 !important;
+    font-family: 'Montserrat', sans-serif !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    padding: 12px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+}
+
+.swal2-cancel:hover {
+    background: #f5f5f5 !important;
+    border-radius: 10px !important;
+}
+
+.swal2-icon {
+    transform: scale(0.8);
+    margin: 10px auto !important;
+}
+
+.swal2-container {
+    z-index: 99999 !important;
+}
+
+.swal2-container.swal2-backdrop-show {
+    background: rgba(0, 0, 0, 0.35) !important;
+}
+
+/* ÍCONE PERSONALIZADO */
+
+.swal2-icon.swal2-icon-show.sips-icon {
+    border: none !important;
+    background: #fff0f1 !important;
+    color: #e30513 !important;
+    width: 76px !important;
+    height: 76px !important;
+}
+
+.sips-icon .swal2-icon-content {
+    font-size: 34px !important;
+}
+
+/* IDENTIFICAÇÃO DO REGISTRO */
+
+.sips-alert-registro {
+    background: #f5f5f5;
+    padding: 14px;
+    border-radius: 10px;
+    margin-top: 16px;
+    font-weight: 600;
+    color: #333333;
+    overflow-wrap: anywhere;
+}
+
+
+
+/* =====================================
+   AVATAR DE USUÁRIO
+====================================== */
+
+.avatar {
+
+    width: 45px;
+    height: 45px;
+
+    border-radius: 50%;
+
+    background-color: #fce8e9;
+    color: #e30513;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+
+    flex-shrink: 0;
+
+    user-select: none;
+
+}
+
+
+.avatar-pequeno {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+}
+
+.avatar-medio {
+    width: 45px;
+    height: 45px;
+    font-size: 15px;
+}
+
+.avatar-grande {
+    width: 90px;
+    height: 90px;
+    font-size: 30px;
+}

@@ -1,4 +1,3 @@
-
 $(document).ready(function() {
 
     $("#btn-entrar").click(function() {
