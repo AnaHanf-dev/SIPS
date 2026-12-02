@@ -24,6 +24,8 @@ class FuncionarioController extends Controller
 
             'nome_funcionario' => 'required|string|max:150',
 
+            'foto' => 'nullable|image|max:1000000000',
+
             'email' => 'required|string|email|max:150|unique:funcionarios,email',
 
             'senha' => 'required|string|min:8|confirmed',
@@ -55,6 +57,12 @@ class FuncionarioController extends Controller
 
             $funcionarios = new funcionarios();
 
+            if ($request->hasFile('foto')) {
+                $foto = $request->file('foto');
+                $caminho = $foto->store('fotos', 'public');
+                $funcionarios->foto = $caminho;
+            }
+
             $funcionarios->nome_funcionario = $request->nome_funcionario;
 
             $funcionarios->email = $request->email;
@@ -83,7 +91,6 @@ class FuncionarioController extends Controller
 
         }
     }
-
 
     public function ver_funcionario(Request $request){
         $request->validate([
@@ -115,8 +122,7 @@ class FuncionarioController extends Controller
             'funcionarios' => $funcionarios
         ], 200);
     }
-
-    
+ 
     public function alterar_funcionario(Request $request){
         $request->validate([
             'id' => 'required|integer|exists:funcionarios,id',
@@ -124,11 +130,18 @@ class FuncionarioController extends Controller
             'email' => 'required|string|email|max:150',
             'cargo' => 'required|string|max:100',
             'NIF' => ['required', 'string', 'regex:/^(SS|SN)[0-9]{7}$/'],
+            'foto' => 'nullable|image|max:1000000000'
         ]);
 
         try {
 
             $funcionarios = funcionarios::find($request->id);
+
+            if ($request->hasFile('foto')) {
+                $imagem = $request->file('foto');
+                $caminho = $imagem->store('fotos', 'public');
+                $funcionarios->imagem = $caminho;
+            }
 
             if (!$funcionarios) {
                 return response()->json([
@@ -193,9 +206,7 @@ class FuncionarioController extends Controller
             ], 200);
         }
     }
-
-
-    
+   
     public function deletar_funcionario(Request $request){
         $request->validate([
             'id' => 'required|integer|exists:funcionarios,id'
@@ -204,6 +215,12 @@ class FuncionarioController extends Controller
         try {
 
             $funcionarios = funcionarios::find($request->id);
+
+            if ($request->hasFile('foto')) {
+                $foto = $request->file('foto');
+                $caminho = $foto->store('fotos', 'public');
+                $funcionarios->foto = $caminho;
+            }
 
             // Impedir a exclusão da própria conta
 
@@ -312,8 +329,6 @@ class FuncionarioController extends Controller
         }
     }
 
-
-
     public function editar_funcionario_html(Request $request, $id){
         $funcionario = funcionarios::find($id);
 
@@ -324,7 +339,6 @@ class FuncionarioController extends Controller
 
         return redirect()->route('painel', ['aba' => 'funcionarios']);
     }
-
 
     public function login(Request $request){
         $request->validate([

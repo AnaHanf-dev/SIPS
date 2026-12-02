@@ -453,9 +453,7 @@
 
                                         <div class="item-identificacao">
 
-                                            <div class="avatar"  style="background-color: {{ $f->corAvatar() }}; color: #333333;">
-                                                {{ $f->iniciais() }}
-                                            </div>
+                                            <x-avatar :funcionario="$f" tamanho="medio" />
 
                                             <div>
                                                 <strong>

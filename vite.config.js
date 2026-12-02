@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/css/logint.css',
                 'resources/css/home.css',
                 'resources/css/painel.css',
+                'resources/css/perfil.css',
 
                 // JS 
                 'resources/js/app.js', 
@@ -21,6 +22,7 @@ export default defineConfig({
                 'resources/js/login.js', 
                 'resources/js/painel_funcionarios.js',
                 'resources/js/painel_patrimonios.js',
+                'resources/js/perfil.js',
                 ],
             
             refresh: true,

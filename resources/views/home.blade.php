@@ -28,9 +28,10 @@
 
             <!-- SAUDAÇÃO -->
             <section class="welcome-card">
-                <div class="welcome-avatar" style="background-color: {{ $funcionario->corAvatar() }};">
-                    {{ $funcionario->iniciais() }}
-                </div>
+                <x-avatar
+                    :funcionario="$funcionario"
+                    tamanho="home"
+                />
 
                 <div class="welcome-text">
                     <h1>
@@ -178,11 +179,14 @@
                 <i class="bi bi-exclamation-triangle"></i>
             </span>
 
-            <span class="nav-item"
-                  aria-label="Mais opções em desenvolvimento"
-                  title="Mais opções em desenvolvimento">
-                <i class="bi bi-three-dots"></i>
-            </span>
+            <a href="{{ route('perfil') }}"
+                class="nav-item"
+                aria-label="Meu perfil"
+                title="Meu perfil">
+
+                    <i class="bi bi-three-dots"></i>
+
+            </a>
 
         </nav>
 

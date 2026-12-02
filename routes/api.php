@@ -12,6 +12,7 @@ use App\Http\Controllers\EmprestimoController;
 use App\Http\Middleware\LoginMiddleware;
 use App\Http\Controllers\LoginController;
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Controllers\PerfilController;
 
 
 Route::get('/user', function (Request $request) {
@@ -56,29 +57,13 @@ Route::delete('/deletar_sala', [SalaController::class, 'deletar_sala'])->name('d
 
 
 // PATRIMONIO CONTROLLER ROUTES
-Route::post('/salvar_patrimonio',
-    [PatrimonioController::class, 'salvar_patrimonio'])
-    ->name('salvar_patrimonio')
-    ->middleware(AdminMiddleware::class);
-
-Route::get('/ver_patrimonio',
-    [PatrimonioController::class, 'ver_patrimonio'])
-    ->name('ver_patrimonio')
-    ->middleware(AdminMiddleware::class);
-
-
-Route::put('/alterar_patrimonio',
-    [PatrimonioController::class, 'alterar_patrimonio'])
-    ->name('alterar_patrimonio')
-    ->middleware(AdminMiddleware::class);
-
+Route::post('/salvar_patrimonio',[PatrimonioController::class, 'salvar_patrimonio'])->name('salvar_patrimonio')->middleware(AdminMiddleware::class);
+Route::get('/ver_patrimonio',[PatrimonioController::class, 'ver_patrimonio'])->name('ver_patrimonio')->middleware(AdminMiddleware::class);
+Route::put('/alterar_patrimonio',[PatrimonioController::class, 'alterar_patrimonio'])->name('alterar_patrimonio')->middleware(AdminMiddleware::class);
 Route::get('/listar_patrimonios', [PatrimonioController::class, 'listar_patrimonios'])->name('listar_patrimonios');
 Route::get('/listar_patri_simples', [PatrimonioController::class, 'listar_patri_simples'])->name('listar_patri_simples');
 Route::get('/buscar_por_codigo', [PatrimonioController::class, 'buscar_por_codigo'])->name('buscar_por_codigo');
-Route::delete('/deletar_patrimonio',
-    [PatrimonioController::class, 'deletar_patrimonio'])
-    ->name('deletar_patrimonio')
-    ->middleware(AdminMiddleware::class);
+Route::delete('/deletar_patrimonio',[PatrimonioController::class, 'deletar_patrimonio'])->name('deletar_patrimonio')->middleware(AdminMiddleware::class);
 
 // EMPRESTIMO CONTROLLER ROUTES
 Route::post('/salvar_emprestimo', [EmprestimoController::class, 'salvar_emprestimo'])->name('salvar_emprestimo');
@@ -88,5 +73,9 @@ Route::get('/listar_emprestimos_simples', [EmprestimoController::class, 'listar_
 Route::put('/alterar_emprestimo', [EmprestimoController::class, 'alterar_emprestimo'])->name('alterar_emprestimo');
 Route::delete('/deletar_emprestimo', [EmprestimoController::class, 'deletar_emprestimo'])->name('deletar_emprestimo');
 
-//LOG IN
 
+// PERFIL DO FUNCIONÁRIO
+Route::get('/perfil',[PerfilController::class, 'mostrarPerfil'])->middleware(LogadoWebMiddleware::class)->name('perfil');
+Route::post('/perfil/alterar_foto',[PerfilController::class, 'alterar_foto'])->middleware(LogadoWebMiddleware::class)->name('perfil.alterar_foto');
+Route::delete('/perfil/remover_foto',[PerfilController::class, 'remover_foto'])->middleware(LogadoWebMiddleware::class)->name('perfil.remover_foto');
+Route::get('/perfil/foto/{id}',[PerfilController::class, 'ver_foto'])->middleware(LogadoWebMiddleware::class)->whereNumber('id')->name('perfil.foto');

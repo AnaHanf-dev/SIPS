@@ -11,6 +11,7 @@ class funcionarios extends Model
 
     protected $fillable = [
         'nome_funcionario',
+        'foto',
         'email',
         'senha',
         'cargo',

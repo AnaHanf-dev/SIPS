@@ -17,6 +17,7 @@ class AdminController extends Controller
         $funcionarios = funcionarios::select(
             'id',
             'nome_funcionario',
+            'foto',
             'email',
             'NIF',
             'cargo'
